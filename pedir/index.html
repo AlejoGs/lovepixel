@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pide tu juego · LovePixel</title>
+<meta name="description" content="Cuestionario para pedir tu videojuego personalizado de LovePixel. Prueba gratis el primer nivel antes de pagar.">
+<meta property="og:title" content="Pide tu juego · LovePixel">
+<meta property="og:description" content="Llena el cuestionario y recibe gratis el primer nivel de tu videojuego personalizado.">
+<meta property="og:image" content="https://alejogs.github.io/lovepixel/img/compartir.jpg">
+<meta property="og:url" content="https://alejogs.github.io/lovepixel/pedir/">
+<link rel="icon" type="image/png" href="../img/logo.png">
+<link rel="apple-touch-icon" href="../img/logo.png">
+<meta name="claude:search" content="Formulario para pedir un videojuego personalizado en pixel art como regalo. Se eligen los nombres y la apariencia de dos personajes, tres lugares con una pregunta y un recuerdo cada uno, y un mensaje final; al terminar se copia o envía el pedido por WhatsApp. Estilo de videojuego retro con vista previa de los personajes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#eef8ff,#0f1530);--ink:light-dark(#1b1d3a,#eef1ff);--mut:light-dark(#4a5275,#aab3da);--card:light-dark(#ffffff,#1a2246);--line:light-dark(#c9def0,#2f3a6a);--acc:#ff5a5f;--acc2:light-dark(#c9343a,#ff8a8e);--gold:#ffd23f;--sky1:light-dark(#6ec3ff,#1b2350);--sky2:light-dark(#d2f0ff,#43307a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;font-variant-ligatures:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,legend,.px{font-family:"Pixelify Sans",system-ui,sans-serif}
+input,select,textarea,button{font:inherit;font-size:16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{background:linear-gradient(var(--sky1),var(--sky2));position:relative}
+.hero .in{max-width:1100px;margin:0 auto;padding:28px 16px 0;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:end}
+.hero h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 12px;color:light-dark(#14163a,#fff7e8)}
+.hero p{margin:0 0 10px;max-width:56ch;color:light-dark(#1b1d3a,#e3e7ff);font-size:17px}
+.pasos{margin:0 0 22px;padding:12px 16px 12px 36px;background:#ffffffcc;color:#1b1d3a;border-radius:12px;font-weight:700;max-width:52ch}
+.pasos li{margin:2px 0}
+.hero small{display:inline-block;margin-bottom:22px;background:var(--gold);color:#1b1d3a;border-radius:6px;padding:2px 10px;font-weight:700}
+#scene{width:100%;aspect-ratio:200/96;image-rendering:pixelated;display:block}
+.brand{max-width:1100px;margin:0 auto;padding:12px 16px 0}
+.brand a{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font:700 22px "Pixelify Sans",sans-serif;color:light-dark(#14163a,#fff7e8)}
+.brand img{width:36px;height:36px;border-radius:9px;border:2px solid #1b1530}
+.ground{height:26px;background:linear-gradient(#4caf50 0 8px,#a86b3c 8px)}
+@media (max-width:720px){.hero .in{grid-template-columns:minmax(0,1fr)}#scene{max-width:440px;margin:0 auto}}
+</style>
+<header class="hero">
+  <nav class="brand" aria-label="LovePixel"><a href="../"><img src="../img/logo.png" width="36" height="36" alt="">LovePixel</a></nav>
+  <div class="in">
+    <div>
+      <h1>Tu historia, convertida en videojuego</h1>
+      <p>Un juego de plataformas en pixel art: quien recibe el regalo recorre sus lugares especiales, recoge corazones, salta obstáculos y responde preguntas sobre ustedes. Al final aparece tu mensaje.</p>
+      <ol class="pasos"><li>Llenas este formulario (unos 10 minutos).</li><li>Te envío gratis el primer nivel para que lo pruebes.</li><li>Si te gusta, pagas y recibes el juego completo.</li></ol>
+    </div>
+    <canvas id="scene" width="200" height="96" aria-label="Vista previa de los dos personajes"></canvas>
+  </div>
+  <div class="ground"></div>
+</header>
+
+<style>
+main{max-width:1100px;margin:0 auto;padding:24px 16px 48px}
+section.box{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:20px;margin:0 0 20px}
+section.box>h2{font-size:clamp(24px,4vw,32px);line-height:1.05;margin:0 0 4px}
+.lead{color:var(--mut);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:700}
+label.f span.h{font-weight:400;color:var(--mut);font-size:14px}
+input[type=text],input[type=tel],input[type=date],select,textarea{width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px}
+textarea{resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.sw input:focus-visible+span,.chip input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.req{color:var(--acc2)}
+.err{border-color:var(--acc)!important}
+</style>
+<main>
+<form id="f" novalidate>
+
+<section class="box" id="s-regalo">
+  <h2>Sobre el regalo</h2>
+  <p class="lead">Los nombres salen tal cual dentro del juego. Puedes usar apodos de cariño.</p>
+  <div class="grid">
+    <label class="f"><span>Tu nombre <span class="req">*</span></span><span class="h">Tu personaje espera al final de cada nivel</span><input type="text" id="r_nombre" maxlength="14" placeholder="Leo" autocomplete="off"></label>
+    <label class="f"><span>Nombre de quien recibe el regalo <span class="req">*</span></span><span class="h">Es quien va a jugar</span><input type="text" id="j_nombre" maxlength="14" placeholder="Ana" autocomplete="off"></label>
+    <label class="f">Ocasión<span class="h">&nbsp;</span>
+      <select id="ocasion"><option>Aniversario</option><option>Cumpleaños</option><option>Navidad</option><option>Amor y amistad</option><option>Declaración</option><option>Otra</option></select></label>
+    <label class="f">¿Para cuándo lo necesitas?<span class="h">Fecha en que lo vas a regalar</span><input type="date" id="fecha"></label>
+  </div>
+</section>
+
+<style>
+.people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px}
+.who{border:2px dashed var(--line);border-radius:12px;padding:14px;display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px}
+.who h3{grid-column:1/-1;margin:0;font-size:22px}
+.who canvas{width:90px;height:100px;image-rendering:pixelated;background:linear-gradient(var(--sky1),var(--sky2));border-radius:10px}
+fieldset{border:0;margin:0 0 10px;padding:0}
+legend{font-size:16px;padding:0;margin-bottom:4px}
+.sw{display:flex;flex-wrap:wrap;gap:6px}
+.sw label{position:relative}
+.sw input,.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.sw span{display:block;width:34px;height:34px;border-radius:8px;background:var(--c);border:2px solid #0003;cursor:pointer}
+.sw input:checked+span{box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border:2px solid var(--line);border-radius:999px;cursor:pointer;font-weight:700}
+.chip input:checked+span{background:var(--ink);color:var(--card);border-color:var(--ink)}
+@media (max-width:420px){.who{grid-template-columns:minmax(0,1fr)}.who canvas{margin:0 auto}}
+</style>
+<section class="box" id="s-look">
+  <h2>Cómo se ven</h2>
+  <p class="lead">Así se ven los dos personajes del juego. Lo más fácil es enviar una foto de cada uno; si prefieres, eliges los colores aquí.</p>
+  <div class="people" id="people"></div>
+</section>
+
+<style>
+.levels{display:grid;gap:16px}
+.lvl{border:2px solid var(--line);border-left:8px solid var(--grass,#3fae4a);border-radius:12px;padding:16px}
+.lvl h3{margin:0 0 10px;font-size:22px}
+.priv{margin:6px 0 0;padding:10px 12px;border-radius:10px;background:var(--bg);border:2px dashed var(--line);font-size:14px;color:var(--mut)}.priv b{color:var(--ink)}
+.fnote{margin:4px 0 0;color:var(--mut);font-size:15px}
+.fnote[hidden],#j_pick[hidden],#r_pick[hidden]{display:none}
+.ok{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;min-height:44px}
+.ok input{flex:none;width:22px;height:22px;accent-color:var(--acc)}
+.full{grid-column:1/-1}
+</style>
+<section class="box" id="s-lugares">
+  <h2>Los tres lugares</h2>
+  <p class="lead">Cada nivel del juego es un lugar importante para ustedes. Al final de cada uno sale tu pregunta con tres opciones: la respuesta correcta y dos falsas que invento yo.</p>
+  <div class="levels" id="levels"></div>
+</section>
+
+<section class="box" id="s-final">
+  <h2>El final</h2>
+  <p class="lead">Lo que aparece cuando termina el último nivel.</p>
+  <div class="grid">
+    <label class="f">Título del juego<span class="h">Si lo dejas vacío: "La aventura de Ana y Leo"</span><input type="text" id="titulo" maxlength="40" autocomplete="off"></label>
+    <fieldset><legend>¿Qué va recogiendo en el camino?</legend><div class="chips" id="items"></div></fieldset>
+    <label class="f full">Pregunta sorpresa (opcional)<span class="h">Sale al final con botones Sí y No… y el No se escapa. Ej.: ¿Me acompañas a otra aventura? · ¿Quieres ser mi novio(a)? · ¿Te casas conmigo?</span><input type="text" id="sorpresa" maxlength="60" autocomplete="off"></label>
+    <label class="f full"><span>Mensaje final <span class="req">*</span></span><span class="h">Lo que le quieres decir al terminar. Máximo 400 caracteres.</span><textarea id="final" rows="4" maxlength="400"></textarea></label>
+    <label class="ok full"><input type="checkbox" id="fotolug"> Quiero una foto de cada lugar junto a su recuerdo <span class="h">(al final te digo cuáles enviar)</span></label>
+    <label class="ok full"><input type="checkbox" id="foto"> Quiero una foto en la pantalla final</label>
+    <p class="priv full"><b>Tu privacidad:</b> tus fotos y textos solo se usan para hacer tu juego. No se publican ni se comparten con nadie, y las fotos se borran cuando te entrego el juego.</p>
+  </div>
+</section>
+
+<style>
+.send{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.send .lead{color:inherit;opacity:.85}
+.btn{background:var(--acc);color:#fff;border:0;border-bottom:4px solid #b8363b;border-radius:10px;padding:12px 24px;font-family:"Pixelify Sans",system-ui,sans-serif;font-size:20px;min-height:48px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn.alt{background:#25d366;border-bottom-color:#178c43;color:#0b2b17}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#warn{color:var(--gold);font-weight:700;min-height:1.5em;margin:10px 0 0}
+#out[hidden]{display:none}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor;border-radius:10px;padding:10px 18px;min-height:48px;cursor:pointer}
+#paso{white-space:pre-line;font-weight:700;font-size:17px}
+.paso{display:flex;gap:14px;align-items:flex-start;background:var(--card);color:var(--ink);border-radius:14px;padding:16px;margin:12px 0}
+.paso>b{flex:none;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--acc);color:#fff;font:800 20px Nunito,sans-serif}
+.paso h3{margin:4px 0 4px;font-size:22px}.paso p{margin:0 0 8px}
+.paso ol{margin:6px 0 8px;padding-left:22px}.paso li{margin:0 0 8px}.paso li span{color:var(--mut);font-size:15px}
+.tip,.cmsg{font-size:15px;color:var(--mut)}.cmsg{color:var(--acc2);font-weight:800}
+.btn.dis{opacity:.45;filter:grayscale(.6)}
+.ver{margin:10px 0}.ver summary{cursor:pointer;font-weight:800;padding:8px 0}
+#out pre{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);color:var(--ink);border-radius:10px;padding:12px;max-height:280px;overflow:auto;font-size:13px}
+</style>
+<section class="box send" id="s-enviar">
+  <h2>Enviar el pedido</h2>
+  <p class="lead">Tu pedido llega a mi WhatsApp tal como lo escribiste. Te envío una prueba gratis con el primer nivel; si te gusta, pagas y recibes el juego completo.</p>
+  <p class="lead">Lo que escribes queda guardado en este celular o computador, aunque cierres la página.</p>
+  <button type="submit" class="btn">Terminé, preparar mi pedido</button>
+  <p id="warn" role="status"></p>
+  <div id="out" hidden>
+    <div class="paso"><b>1</b><div><h3>Envía tu pedido</h3><p>Toca el botón verde. Se abre WhatsApp con tu pedido ya escrito: solo dale <b>enviar</b>.</p>
+      <label class="ok" id="fotosok" hidden><input type="checkbox" id="tengo"> Ya tengo en mi celular las fotos del paso 2</label>
+      <a class="btn alt" id="wa" href="#" target="_blank" rel="noopener" hidden>Enviar pedido por WhatsApp</a>
+      <p id="cmsg" class="cmsg" role="status"></p></div></div>
+    <div class="paso" id="paso2" hidden><b>2</b><div><h3>Envíame las fotos</h3><p>En ese mismo chat, <b>justo después del pedido</b>, envíame <span id="nfotos"></span>:</p><ol id="lfotos"></ol>
+      <p class="tip">Si te falta alguna, escríbeme "no tengo esa foto" y lo resolvemos. El pedido también te recuerda cuáles son.</p></div></div>
+    <div class="paso"><b id="n3">2</b><div><h3>Espera tu prueba gratis</h3><p>Te escribo por WhatsApp con el primer nivel para que lo pruebes. Si te gusta, pagas y te envío el juego completo.</p></div></div>
+    <details class="ver"><summary>Ver mi pedido</summary><pre id="txt"></pre></details>
+    <div class="row">
+      <button type="button" class="ghost" id="copiar">Copiar pedido</button>
+      <button type="button" class="ghost" id="nuevo">Borrar todo y empezar otro</button>
+    </div>
+  </div>
+</section>
+</form>
+</main>
+
+<script>
+{
+// ===== Tu número de WhatsApp con código de país, solo dígitos (ej. 573001234567). Vacío = solo botón de copiar.
+const WHATSAPP='573002154028';
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PIEL=[['#f6d5b8','Muy clara'],['#e8b48a','Clara'],['#c68a5e','Trigueña'],['#9a6440','Morena'],['#6b4228','Oscura']];
+const PELO=[['#1f1612','Negro'],['#4a2c1a','Castaño oscuro'],['#8a5a2b','Castaño claro'],['#d9a441','Rubio'],['#c2452d','Rojizo'],['#9a9aa6','Canoso'],['#ff7ac8','Rosado'],['#3f7bff','Azul']];
+const ROPA=[['#ff5a5f','Rojo'],['#ff9f1c','Naranja'],['#ffd23f','Amarillo'],['#3fae4a','Verde'],['#2ec4b6','Aguamarina'],['#3f7bff','Azul'],['#8a5cff','Morado'],['#ff7ac8','Rosado'],['#ffffff','Blanco'],['#2b2b2b','Negro']];
+const ITEMS=[['corazones','Corazones'],['estrellas','Estrellas'],['monedas','Monedas'],['flores','Flores']];
+
+const sw=(name,list,def)=>`<div class="sw">${list.map(([c,n],i)=>`<label title="${n}"><input type="radio" name="${name}" id="${name}_${i}" value="${c}" ${i===def?'checked':''} aria-label="${n}"><span style="--c:${c}"></span></label>`).join('')}</div>`;
+const chips=(name,list,def)=>`<div class="chips">${list.map(([v,n],i)=>`<label class="chip"><input type="radio" name="${name}" id="${name}_${i}" value="${v}" ${i===def?'checked':''}><span>${n}</span></label>`).join('')}</div>`;
+const who=(p,title,d)=>`<div class="who"><h3 id="${p}_t">${title}</h3><canvas id="${p}_cv" width="18" height="20"></canvas><div>
+<fieldset><legend>¿Cómo hacemos su personaje?</legend>${chips(p+'_modo',[['foto','Envío una foto'],['colores','Elijo los colores']],0)}</fieldset>
+<p class="fnote" id="${p}_fnote">Con una foto de cuerpo completo dibujo su personaje: tono de piel, peinado, ropa y detalles como gafas o barba. Al terminar el formulario te digo exactamente cuándo y cómo enviarla. Solo se usa para tu juego.</p>
+<div id="${p}_pick" hidden>
+<fieldset><legend>Piel</legend>${sw(p+'_piel',PIEL,d[0])}</fieldset>
+<fieldset><legend>Cabello</legend>${sw(p+'_pelo',PELO,d[1])}</fieldset>
+<fieldset><legend>Peinado</legend>${chips(p+'_peinado',[['corto','Corto'],['largo','Largo'],['rizado','Rizado'],['colita','Colita'],['rapado','Rapado']],d[2])}</fieldset>
+<fieldset><legend>Ropa</legend>${sw(p+'_ropa',ROPA,d[3])}</fieldset>
+<fieldset><legend>Prenda</legend>${chips(p+'_prenda',[['camiseta','Camiseta'],['vestido','Vestido']],d[4])}</fieldset>
+<fieldset><legend>Detalles (puedes elegir varios)</legend><div class="chips">${[['gafas','Gafas'],['barba','Barba'],['gorra','Gorra'],['lazo','Lazo']].map(([v,n])=>`<label class="chip"><input type="checkbox" name="${p}_ex" id="${p}_ex_${v}" value="${v}"><span>${n}</span></label>`).join('')}</div></fieldset></div></div></div>`;
+$('people').innerHTML=who('j','Quien recibe el regalo',[1,1,1,0,0])+who('r','Tú',[2,0,0,5,0]);
+$('items').innerHTML=chips('item',ITEMS,0).replace(/^<div class="chips">|<\/div>$/g,'');
+
+const EJ=[['Parque Arví','¿Qué comimos ese día?','Empanadas'],['El centro','¿Qué película vimos?','Intensamente'],['La finca','¿Quién se cayó al río?','Yo']];
+const lvl=i=>`<div class="lvl" id="lv${i}"><h3>Lugar ${i+1}</h3><div class="grid">
+<label class="f"><span>Nombre del lugar <span class="req">*</span></span><input type="text" id="l${i}_lugar" maxlength="28" placeholder="${EJ[i][0]}" autocomplete="off"></label>
+<label class="f"><span>Una pregunta sobre lo que vivieron ahí <span class="req">*</span></span><input type="text" id="l${i}_preg" maxlength="90" placeholder="${EJ[i][1]}" autocomplete="off"></label>
+<label class="f"><span>La respuesta correcta <span class="req">*</span></span><input type="text" id="l${i}_resp" maxlength="40" placeholder="${EJ[i][2]}" autocomplete="off"></label>
+<label class="f full">Un recuerdo de ese día<span class="h">Opcional. Una frase que aparece cuando acierta.</span><input type="text" id="l${i}_rec" maxlength="140" autocomplete="off"></label>
+</div></div>`;
+$('levels').innerHTML=[0,1,2].map(lvl).join('');
+
+// ---- personajes ----
+// ---------- personajes (16x20): base + peinado + accesorios ----------
+const OUTC='#1b1530';
+const SP_BASE=["................","....oooooooo....","...oSSSSSSSSo...","..oSSSSSSSSSSo..","..oSSSSSSSSSSo..","..oSSSSSSSSSSo..","..oSSSSESSESSo..","..oSSSSESSESSo..","..oSSSKSSSSKSo..","...oSSSSSmSSo...","....oossssoo...."];
+const SP_HAIR={
+  corto:["....oooooooo....","...oHHhHHHHHo...","..oHHHHHHHHHHo..","..oHHhHHHHHHHo..","..oHHHH....HHo..","..oHH...........","...H............","...H............"],
+  largo:["....oooooooo....","...oHHhHHHHHo...","..oHHHHHHHHHHo..","..oHHhHHHHHHHo..","..oHHHH....HHo..","..oHH...........","...H............","...H............"],
+  rizado:["...oooooooooo...","..oHHhHHHhHHHo..",".oHHHHHHHHHHHHo.",".oHhHHHHHHHHhHo.",".oHHHHH....HHHo.",".oHHH........Ho.",".oHH.........Ho.","..oH.........o..","..oH............"],
+  colita:["....oooooooo....","...oHHhHHHHHo...","..oHHHHHHHHHHo..","..oHHhHHHHHHHo..","..oHHHH....HHo..","..oHH...........","...H............","...H............"],
+  rapado:["....oooooooo....","...oHHHHHHHHo...","..oHHHHHHHHHHo..","..oHH.HH.HH.Ho.."]
+};
+const SP_ACC={
+  gafas:[[6,"...ooooEooEo...."],[7,"......o.oo.o...."]],
+  barba:[[8,"...H........H..."],[9,"...oHHHHHmHHo..."],[10,"....oHHHHHHo...."]],
+  gorra:[[0,"....oooooooo...."],[1,"...oCCCCCCCCo..."],[2,"..oCCCCCCCCCCo.."],[3,"..oooooooooooooo"]],
+  lazo:[[0,".oRRoRRo........"],[1,".oRRoRRo........"],[2,"..oo.oo........."]]
+};
+const SP_TORSO={camiseta:["...oCCCCCCCCo...","..oSCCCCCCCCSo..","..oSCcCCCCcCSo..","..ooCCCCCCCCoo..","....oPPPPPPo...."],
+  vestido:["...oCCCCCCCCo...","..oSCCCCCCCCSo..","..oSCcCCCCcCSo..","..ooCCCCCCCCoo..","...oCcCCCCcCo..."]};
+const SP_LEGS={stand:["....oPPooPPo....","....oPPooPPo....","...oBBBooBBBo...","...oooo..oooo..."],
+  walk:["...oPPo..oPPo...","..oPPo....oPPo..",".oBBBo....oBBBo.",".ooooo....ooooo."],
+  jump:["....oPPooPPo....","...oPPo..oPPo...","...oBBBooBBBo...","....ooo..ooo...."]};
+const spShade=(h,f)=>{h=/^#[0-9a-f]{6}$/i.test(h||'')?h:'#888888';const a=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).map(v=>f<0?v*(1+f):v+(255-v)*f);return'rgb('+a.map(v=>Math.round(Math.max(0,Math.min(255,v)))).join(',')+')'};
+const spCache=new Map();
+function spriteOf(lk,pose,wave){
+  const ex=Array.isArray(lk.extras)?lk.extras:[],pein=SP_HAIR[lk.peinado]?lk.peinado:'corto',pr=lk.prenda==='vestido'?'vestido':'camiseta';
+  const key=[lk.piel,lk.cabello,pein,lk.ropa,pr,ex.join(','),pose,wave].join('|');
+  if(spCache.has(key))return spCache.get(key);
+  const grid=SP_BASE.map(r=>r.split(''));
+  SP_HAIR[pein].forEach((row,r)=>row.split('').forEach((ch,k)=>{if(ch!=='.')grid[r][k]=ch}));
+  for(const a of ex)if(SP_ACC[a]&&!(a==='gorra'&&false))SP_ACC[a].forEach(([r,row])=>row.split('').forEach((ch,k)=>{if(ch!=='.')grid[r][k]=ch}));
+  const rows=grid.map(r=>r.join('')).concat(SP_TORSO[pr],pose==='jump'&&pr==='camiseta'?SP_LEGS.jump:SP_LEGS[pose]);
+  const dress=pr==='vestido';
+  const pal={o:OUTC,H:lk.cabello,h:spShade(lk.cabello,.3),S:lk.piel,s:spShade(lk.piel,-.18),E:OUTC,K:'#ff8f9a',m:'#b8445a',C:lk.ropa,c:spShade(lk.ropa,-.22),P:dress?spShade(lk.piel,-.08):'#3a4a8c',B:dress?'#a8323f':'#5a3328',R:'#ff5a8a'};
+  const cv=document.createElement('canvas');cv.width=18;cv.height=20;const x=cv.getContext('2d');
+  const px=(cx,cy,col)=>{x.fillStyle=col;x.fillRect(cx+1,cy,1,1)};
+  if(pein==='largo'){for(let r=4;r<=13;r++){px(2,r,lk.cabello);px(3,r,lk.cabello);px(1,r,OUTC)}px(2,14,OUTC);px(3,14,OUTC)}
+  if(pein==='colita'){for(let r=4;r<=10;r++){px(1,r,lk.cabello);px(0,r,OUTC)}px(1,11,OUTC);px(2,4,lk.ropa);px(1,4,lk.ropa);px(0,7,lk.cabello);px(-1,7,OUTC);px(0,6,OUTC);px(0,8,OUTC)}
+  rows.forEach((row,r)=>{for(let k=0;k<16;k++){const ch=row[k];if(ch==='.')continue;px(k,r,pal[ch]||OUTC)}});
+  if(ex.includes('gafas')){px(7,6,'#cfe8ff');px(10,6,'#cfe8ff')}
+  if(wave){px(13,11,lk.ropa);px(13,12,lk.ropa);px(14,10,lk.piel);px(14,9,lk.piel);px(15,9,OUTC);px(15,10,OUTC);px(14,8,OUTC);px(13,13,OUTC)}
+  spCache.set(key,cv);return cv;
+}
+const HEART=[".XX.XX.","XXXXXXX","XXXXXXX",".XXXXX.","..XXX..","...X..."];
+const rv=n=>(document.querySelector(`input[name="${n}"]:checked`)||{}).value;
+const SIL={piel:'#c3c8db',cabello:'#8e94ad',peinado:'corto',ropa:'#a9afc6',prenda:'camiseta',extras:[]};
+const exs=p=>[...document.querySelectorAll(`input[name="${p}_ex"]:checked`)].map(e=>e.value);
+const usaFoto=p=>rv(p+'_modo')==='foto';
+const look=p=>usaFoto(p)?SIL:({piel:rv(p+'_piel'),cabello:rv(p+'_pelo'),peinado:rv(p+'_peinado'),ropa:rv(p+'_ropa'),prenda:rv(p+'_prenda'),extras:exs(p)});
+function scene(){
+  const cv=$('scene'),g=cv.getContext('2d');g.clearRect(0,0,200,96);
+  g.fillStyle='#ffffff';g.fillRect(20,14,26,5);g.fillRect(25,10,10,5);g.fillRect(140,22,22,5);g.fillRect(145,18,9,5);
+  g.fillStyle='#8fd18a';g.beginPath();g.ellipse(50,96,70,26,0,Math.PI,2*Math.PI);g.fill();g.beginPath();g.ellipse(160,96,60,20,0,Math.PI,2*Math.PI);g.fill();
+  const s=3;g.save();g.scale(s,s);
+  g.imageSmoothingEnabled=false;g.drawImage(spriteOf(look('j'),'stand',false),19,12);g.save();g.translate(53,12);g.scale(-1,1);g.drawImage(spriteOf(look('r'),'stand',false),0,0);g.restore();
+  g.fillStyle='#ff4d6d';const b=(Date.now()>>9)&1;for(let r=0;r<HEART.length;r++)for(let c=0;c<7;c++)if(HEART[r][c]==='X')g.fillRect(34+c,4+r-b,1,1);
+  g.restore();
+  for(const p of['j','r']){const c=$(p+'_cv'),x=c.getContext('2d');x.imageSmoothingEnabled=false;x.clearRect(0,0,c.width,c.height);x.drawImage(spriteOf(look(p),'stand',false),0,0)}
+  const jn=$('j_nombre').value.trim(),rn=$('r_nombre').value.trim();
+  $('j_t').textContent=jn?jn+' (recibe el regalo)':'Quien recibe el regalo';$('r_t').textContent=rn?rn+' (tú)':'Tú';
+}
+function modes(){for(const p of['j','r']){const f=rv(p+'_modo')==='foto';$(p+'_pick').hidden=f;$(p+'_fnote').hidden=!f}}
+document.addEventListener('input',scene);document.addEventListener('change',()=>{modes();scene()});
+const KEY='pedido-juego-v1';
+const fields=()=>document.querySelectorAll('#f input,#f select,#f textarea');
+function save(){try{const d={};fields().forEach(e=>{if(e.id)d[e.id]=/checkbox|radio/.test(e.type)?e.checked:e.value});localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;for(const id in d){const e=$(id);if(!e)continue;if(/checkbox|radio/.test(e.type))e.checked=!!d[id];else e.value=d[id]}}catch(e){}}
+document.addEventListener('input',save);document.addEventListener('change',save);
+load();modes();scene();
+$('nuevo').addEventListener('click',()=>{try{localStorage.removeItem(KEY)}catch(e){}$('f').reset();$('out').hidden=true;modes();scene();scrollTo(0,0)});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce)setInterval(scene,520);
+
+// ---- generar pedido ----
+const v=id=>($(id).value||'').trim();
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  document.querySelectorAll('.err').forEach(x=>x.classList.remove('err'));
+  const need=['r_nombre','j_nombre','final'];
+  for(let i=0;i<3;i++)need.push(`l${i}_lugar`,`l${i}_preg`,`l${i}_resp`);
+  const miss=need.filter(id=>!v(id));
+  miss.forEach(id=>$(id).classList.add('err'));
+  if(miss.length){
+    $('out').hidden=true;
+    $('warn').textContent='Faltan algunos datos (marcados en rojo).';
+    $(miss[0]).focus();return;
+  }
+  $('warn').textContent='';
+  const jn=v('j_nombre'),rn=v('r_nombre');
+  const cfg={
+    titulo:v('titulo')||`La aventura de ${jn} y ${rn}`,
+    dedicatoria:`De ${rn} para ${jn}`,
+    coleccionable:rv('item'),
+    jugador:usaFoto('j')?{nombre:jn,desdeFoto:true}:Object.assign({nombre:jn},look('j')),
+    regala:usaFoto('r')?{nombre:rn,desdeFoto:true}:Object.assign({nombre:rn},look('r')),
+    niveles:[0,1,2].map(i=>({lugar:v(`l${i}_lugar`),pregunta:v(`l${i}_preg`),respuesta:v(`l${i}_resp`),recuerdo:v(`l${i}_rec`)})),
+    mensajeFinal:v('final'),
+    sorpresa:v('sorpresa'),
+    foto:''
+  };
+  const nm=(list,c)=>((list.find(x=>x[0]===c)||[])[1]||c).toLowerCase();
+  const pers=(p,n,extra)=>'• '+n+extra+': '+(usaFoto(p)?'te envío una foto':`piel ${nm(PIEL,rv(p+'_piel'))}, cabello ${nm(PELO,rv(p+'_pelo'))} ${rv(p+'_peinado')}, ${rv(p+'_prenda')==='vestido'?'vestido':'camiseta'} ${nm(ROPA,rv(p+'_ropa'))}${exs(p).length?', con '+exs(p).join(' y '):''}`);
+  let fecha='';if(v('fecha')){const[y,m,d]=v('fecha').split('-').map(Number);fecha=new Date(y,m-1,d).toLocaleDateString('es-CO',{day:'numeric',month:'long',year:'numeric'})}
+  const lista=[];
+  [['j',jn],['r',rn]].forEach(([p,n])=>{if(usaFoto(p))lista.push(n+' de cuerpo completo')});
+  if($('fotolug').checked)for(let i=0;i<3;i++)lista.push(v('l'+i+'_lugar'));
+  if($('foto').checked)lista.push('Foto para el final');
+  const L=['*PEDIDO JUEGO PERSONALIZADO*','',
+    '*De:* '+rn,'*Para:* '+jn,'*Ocasión:* '+v('ocasion')];
+  if(fecha)L.push('*Lo necesito para el:* '+fecha);
+  L.push('','*PERSONAJES*',pers('j',jn,' (juega)'),pers('r',rn,''));
+  cfg.niveles.forEach((l,i)=>L.push('','*LUGAR '+(i+1)+': '+l.lugar+'*','Pregunta: '+l.pregunta,'Respuesta: '+l.respuesta,'Recuerdo: '+(l.recuerdo||'(ninguno)')));
+  L.push('','*FINAL*','Título: '+cfg.titulo,'Se recogen: '+nm(ITEMS,cfg.coleccionable),'Pregunta sorpresa: '+(cfg.sorpresa||'(ninguna)'),'Mensaje final: '+cfg.mensajeFinal);
+  if(lista.length){L.push('','*FOTOS QUE TE ENVÍO AHORA ('+lista.length+')*','(Te las mando justo después de este mensaje)');lista.forEach((f,i)=>L.push((i+1)+'. '+f))}
+  else L.push('','*FOTOS:* ninguna');
+  const txt=L.join('\n');
+  $('txt').textContent=txt;$('out').hidden=false;$('cmsg').textContent='';
+  const fotos=[];
+  [['j',jn],['r',rn]].forEach(([p,n])=>{if(usaFoto(p))fotos.push([n+' de cuerpo completo','de frente, con buena luz, que se vean bien el pelo y la ropa'])});
+  if($('fotolug').checked)for(let i=0;i<3;i++)fotos.push(['Una foto de '+v('l'+i+'_lugar'),'puede ser de ustedes allí o solo del lugar']);
+  if($('foto').checked)fotos.push(['La foto para la carta final','la que más te guste de los dos']);
+  needFotos=fotos.length>0;
+  $('paso2').hidden=!needFotos;$('fotosok').hidden=!needFotos;$('tengo').checked=false;$('n3').textContent=needFotos?'3':'2';
+  $('nfotos').textContent=fotos.length===1?'esta foto':'estas '+fotos.length+' fotos';
+  $('lfotos').innerHTML=fotos.map(([a,b])=>`<li><b>${esc(a)}</b><br><span>${esc(b)}</span></li>`).join('');
+  if(WHATSAPP){$('wa').href='https://wa.me/'+WHATSAPP+'?text='+encodeURIComponent(txt);$('wa').hidden=false}
+  updWa();
+  $('out').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'});
+});
+let needFotos=false;
+function updWa(){const off=needFotos&&!$('tengo').checked;$('wa').classList.toggle('dis',off);$('wa').setAttribute('aria-disabled',off?'true':'false')}
+$('tengo').addEventListener('change',()=>{updWa();$('cmsg').textContent=''});
+$('wa').addEventListener('click',e=>{if($('wa').classList.contains('dis')){e.preventDefault();$('cmsg').textContent='Primero busca las fotos del paso 2 en tu celular y marca la casilla.';$('paso2').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('copiar').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('txt').textContent);$('cmsg').textContent='Copiado. Pégalo en el chat de WhatsApp y envíalo.'}
+  catch(e){const r=document.createRange();r.selectNodeContents($('txt'));const s=getSelection();s.removeAllRanges();s.addRange(r);$('cmsg').textContent='Ya está seleccionado: cópialo y pégalo en WhatsApp.'}
+});
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
